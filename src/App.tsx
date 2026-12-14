@@ -92,7 +92,7 @@ function BookingPreview({ t, language }: { t: Copy; language: Language }) {
             <h3>Mara Chen</h3>
             <p className="profile-role">{t.role}</p>
           </div>
-          <span className="booking-length">30 min</span>
+          <span className="booking-length">{t.duration}</span>
         </div>
         <p className="booking-intro">{t.meetingWith} Mara.</p>
         <div className="booking-controls">
@@ -191,14 +191,14 @@ function MeetingPreview({ t }: { t: Copy }) {
       <div className={`meeting-stage${sharing ? ' is-sharing' : ''}`}>
         <div className={`person-tile person-tile--one${cameraOff ? ' camera-muted' : ''}`}>
           <div className="person-art person-art--one"><span /></div>
-          <span className="person-name">Mara Chen <small>{muted ? '· muted' : '· host'}</small></span>
+          <span className="person-name">Mara Chen <small>· {muted ? t.mutedRole : t.hostRole}</small></span>
           {cameraOff && <span className="camera-placeholder">MC</span>}
         </div>
         <div className="person-tile person-tile--two">
           <div className="person-art person-art--two"><span /></div>
-          <span className="person-name">Alex Rivera <small>· guest</small></span>
+          <span className="person-name">Alex Rivera <small>· {t.guestRole}</small></span>
         </div>
-        {sharing && <div className="share-preview"><Icon name="share" /><span>Product notes · shared preview</span></div>}
+        {sharing && <div className="share-preview"><Icon name="share" /><span>{t.sampleShare}</span></div>}
         {!active && (
           <button className="meeting-start" onClick={() => setActive(true)} type="button">
             <span className="play-mark">▶</span>{t.previewMeeting}
@@ -249,6 +249,7 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = language
     document.documentElement.dir = rtl ? 'rtl' : 'ltr'
+    document.title = copy[language].pageTitle
     try { window.localStorage.setItem('bookslot-language', language) } catch { /* Preferences remain usable when storage is disabled. */ }
   }, [language, rtl])
 
@@ -256,6 +257,7 @@ function App() {
 
   return (
     <div className="site-shell" id="top">
+      <a className="skip-link" href="#main-content">{t.skipToContent}</a>
       <div className="announcement">
         <span className="announcement-mark" aria-hidden="true">✳</span>
         <span>{t.announcement}</span>
@@ -274,7 +276,7 @@ function App() {
           >
             <span /><span />
           </button>
-          <nav aria-label="Main navigation" className={`main-nav${menuOpen ? ' main-nav--open' : ''}`}>
+          <nav aria-label={t.navigationLabel} className={`main-nav${menuOpen ? ' main-nav--open' : ''}`}>
             <a href="#schedule" onClick={closeMenu}>{t.schedule}</a>
             <a href="#products" onClick={closeMenu}>{t.products}</a>
             <a href="#workflow" onClick={closeMenu}>{t.howItWorks}</a>
@@ -302,7 +304,7 @@ function App() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content">
         <section className="hero section-wrap" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-eyebrow"><span className="eyebrow-rule" />{t.previewBadge}</p>
@@ -315,17 +317,17 @@ function App() {
             <div className="hero-footnote"><span className="tiny-check">✓</span>{t.previewOnly}</div>
           </div>
           <div className="hero-product" id="schedule">
-            <div className="hero-index"><span>01 — BOOKING</span><span>{t.interactivePreview}</span></div>
+            <div className="hero-index"><span>{t.bookingIndex}</span><span>{t.interactivePreview}</span></div>
             <BookingPreview language={language} t={t} />
             <div className="product-note"><span className="note-line" />{t.bookingSlogan}</div>
           </div>
-          <div className="hero-side-note" aria-hidden="true"><span>BOOK ANYTHING</span><i /><span>MEET ANYONE</span><i /><span>ANYWHERE</span></div>
+          <div className="hero-side-note" aria-hidden="true"><span>{t.heroTitle}</span><i /><span>{t.heroTitleSecond}</span><i /><span>{t.heroTitleThird}</span></div>
         </section>
 
         <section className="meeting-section">
           <div className="meeting-layout section-wrap">
             <div className="meeting-copy">
-              <p className="eyebrow"><span className="eyebrow-rule" />02 — MEET</p>
+              <p className="eyebrow"><span className="eyebrow-rule" />{t.meetingIndex}</p>
               <h2>{t.meetingHeadLead}<br /><em>{t.meetingHeadEm}</em><br />{t.meetingHeadClose}</h2>
               <p>{t.meetingDescription}</p>
               <div className="meeting-meta"><span className="meeting-meta-dot" />{t.previewPeople}<span className="meta-divider" />{t.noRealCall}</div>
@@ -351,7 +353,7 @@ function App() {
               </article>
             ))}
           </div>
-          <p className="section-footnote"><span className="footnote-star">✳</span> These modules describe the product vision and are not currently available services.</p>
+          <p className="section-footnote"><span className="footnote-star">✳</span> {t.moduleDisclaimer}</p>
         </section>
 
         <section className="workflow-section" id="workflow">
@@ -378,7 +380,7 @@ function App() {
                 </article>
               ))}
             </div>
-            <p className="workflow-note"><span className="workflow-note-icon">↗</span> This is an illustration of the intended flow, not a connected booking or meeting.</p>
+            <p className="workflow-note"><span className="workflow-note-icon">↗</span> {t.workflowDisclaimer}</p>
           </div>
         </section>
 
@@ -445,24 +447,24 @@ function App() {
           <div className="roadmap-list">
             <article className="roadmap-item">
               <span className="roadmap-marker roadmap-marker--active">01</span>
-              <span className="roadmap-status">EXPLORING</span>
+              <span className="roadmap-status">{t.roadmapExploring}</span>
               <div><h3>{t.roadmapNow}</h3><p>{t.roadmapNowBody}</p></div>
               <span className="roadmap-arrow">↗</span>
             </article>
             <article className="roadmap-item">
               <span className="roadmap-marker">02</span>
-              <span className="roadmap-status">ON THE HORIZON</span>
+              <span className="roadmap-status">{t.roadmapHorizon}</span>
               <div><h3>{t.roadmapNext}</h3><p>{t.roadmapNextBody}</p></div>
               <span className="roadmap-arrow">↗</span>
             </article>
             <article className="roadmap-item">
               <span className="roadmap-marker">03</span>
-              <span className="roadmap-status">FUTURE IDEAS</span>
+              <span className="roadmap-status">{t.roadmapIdeas}</span>
               <div><h3>{t.roadmapLater}</h3><p>{t.roadmapLaterBody}</p></div>
               <span className="roadmap-arrow">↗</span>
             </article>
           </div>
-          <p className="roadmap-footnote">Timelines are intentionally not promised. The product direction may evolve.</p>
+          <p className="roadmap-footnote">{t.roadmapDisclaimer}</p>
         </section>
 
         <section className="faq-section" id="faq">
@@ -489,7 +491,7 @@ function App() {
 
         <section className="closing-section section-wrap">
           <div className="closing-mark" aria-hidden="true">B.</div>
-          <div><p className="eyebrow"><span className="eyebrow-rule" />BOOKSLOT · PREVIEW</p><h2>{t.ctaTitle}</h2><p>{t.ctaBody}</p></div>
+          <div><p className="eyebrow"><span className="eyebrow-rule" />{t.closingEyebrow}</p><h2>{t.ctaTitle}</h2><p>{t.ctaBody}</p></div>
           <a className="button button--primary" href="#schedule">{t.ctaButton}<Icon name="arrow" /></a>
         </section>
       </main>

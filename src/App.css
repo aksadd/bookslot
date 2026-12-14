@@ -22,6 +22,10 @@
   text-align: center;
 }
 
+:root[data-theme='dark'] .announcement {
+  background: #11120f;
+}
+
 .announcement-mark {
   color: var(--accent);
   font-size: 14px;
@@ -600,7 +604,7 @@
 
 .hero-side-note {
   position: absolute;
-  inset-inline-end: -27px;
+  right: -27px;
   bottom: 86px;
   display: flex;
   align-items: center;
@@ -1124,6 +1128,31 @@
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
+  animation: workflow-beacon 3.2s ease-in-out infinite;
+}
+
+.workflow-step:nth-child(2) .workflow-node i {
+  animation-delay: 400ms;
+}
+
+.workflow-step:nth-child(3) .workflow-node i {
+  animation-delay: 800ms;
+}
+
+.workflow-step:nth-child(4) .workflow-node i {
+  animation-delay: 1200ms;
+}
+
+@keyframes workflow-beacon {
+  0%,
+  70%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(233 189 87 / 0%);
+  }
+
+  35% {
+    box-shadow: 0 0 0 7px rgb(233 189 87 / 24%);
+  }
 }
 
 .workflow-step h3 {
@@ -1671,6 +1700,23 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 12px;
+  text-decoration: none;
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 @media (max-width: 1000px) {
@@ -2232,6 +2278,11 @@ html[dir='rtl'] .closing-section h2 {
 
 html[dir='rtl'] .hero h1 span {
   letter-spacing: -0.02em;
+}
+
+html[dir='rtl'] .hero-side-note {
+  right: auto;
+  left: -27px;
 }
 
 @media (prefers-reduced-motion: reduce) {

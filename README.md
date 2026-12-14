@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# BookSlot
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+BookSlot is an early product vision for scheduling, meetings and collaboration. This repository contains a static, responsive landing page with local-only booking and meeting previews. It does not create accounts, send invitations, access a camera or microphone, or connect to third-party services.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requirements: Node.js 22.12 or newer and npm.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The development server prints a local URL. Use the language selector to preview English, French and Arabic (including right-to-left layout); use the theme button to switch between light and dark. Both preferences are stored locally in the current browser.
+
+## Quality checks
+
+```sh
+npm run lint
+npm run build
+npm run preview
+```
+
+`npm run build` runs the TypeScript project checks and creates the static site in `dist/`. `npm run preview` serves that output locally.
+
+## GitHub Pages deployment
+
+The workflow in `.github/workflows/deploy.yml` builds and deploys `dist/` to GitHub Pages when changes are pushed to `main` or when manually started. In repository settings, enable Pages with **GitHub Actions** as the build and deployment source. The build output includes `CNAME` for `bookslot.me`; configure the domain's DNS separately when ready. This project does not change DNS or mail settings.
+
+## Future architecture
+
+The initial website is deliberately static. See [docs/future-architecture.md](docs/future-architecture.md) for a separate, non-implemented outline of possible backend services and integrations.

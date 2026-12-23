@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /api/
+Disallow: /settings
+Disallow: /manage
+Disallow: /platform-admin
+Disallow: /waitlist
+Disallow: /onboarding
+Disallow: /?workspace=

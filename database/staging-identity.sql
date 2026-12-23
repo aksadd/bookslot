@@ -1,0 +1,13 @@
+SET LOCAL ROLE bookslot_owner;
+ALTER TABLE public."user" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.session ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.account ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.verification ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."twoFactor" ENABLE ROW LEVEL SECURITY;
+CREATE POLICY runtime_auth ON public."user" TO bookslot_runtime_b001 USING (true) WITH CHECK (true);
+CREATE POLICY runtime_auth ON public.session TO bookslot_runtime_b001 USING (true) WITH CHECK (true);
+CREATE POLICY runtime_auth ON public.account TO bookslot_runtime_b001 USING (true) WITH CHECK (true);
+CREATE POLICY runtime_auth ON public.verification TO bookslot_runtime_b001 USING (true) WITH CHECK (true);
+CREATE POLICY runtime_auth ON public."twoFactor" TO bookslot_runtime_b001 USING (true) WITH CHECK (true);
+CREATE POLICY owner_migration_history ON public.bookslot_migrations TO bookslot_owner USING (true) WITH CHECK (true);
+RESET ROLE;

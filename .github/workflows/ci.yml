@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Scan tracked source for secrets
+        run: docker run --rm --volume "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f dir --redact --exit-code 1 /repo
+
+  checks:
+    name: Node 24 checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:server
+      - run: npm run test:booking-client
+      - run: npm run test:security
+      - run: node --test test/staging-worker.test.mjs
+
+  postgres:
+    name: PostgreSQL 17 integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Configure disposable local administrator
+        env:
+          PG_TEST_PASSWORD: postgres
+        run: printf '%s\n' "BOOKSLOT_TEST_ADMIN_URL=postgresql://postgres:${PG_TEST_PASSWORD}@127.0.0.1:5433/postgres" > .env.postgres-admin.local
+      - run: npm run db:test:setup
+      - run: npm run db:test:mail-worker
+      - run: npm run db:test:job-worker
+      - run: npm run test:integration

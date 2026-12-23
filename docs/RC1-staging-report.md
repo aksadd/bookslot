@@ -49,7 +49,9 @@ Record only checks actually run against this source revision. Current outcomes:
 - `npm run lint`: PASS, 26 warnings and 0 errors. `npx tsc --noEmit`: PASS. `npm run build`: PASS.
 - `npm test`: PASS, 36 tests; `npm run test:server`: PASS, 60; `npm run test:booking-client`: PASS, 62; `npm run test:security`: PASS, 13; `node --test test/staging-worker.test.mjs`: PASS, 4.
 - PostgreSQL 17 disposable service on localhost port 5433: migrations applied (68); restricted mail and job worker roles configured; `npm run test:integration`: PASS, 165 tests, 0 failures, 0 skipped.
-- Actions inspection: the branch run observed before these changes was in progress; workflow job log retrieval returned HTTP 404 while it was running. This is not a pass/fail result for project CI. GitHub-hosted CI for the final commit remains pending.
+- CodeQL workflow analysis: PASS, 0 alerts.
+- GitHub Actions for commit `59609fd`: conclusion `action_required`, zero jobs created and zero failed jobs. No project CI job ran, so this is not a pass/fail result. Repository owner action: authorize/re-run the workflow, then review the resulting checks for the final commit.
+- The earlier branch run was still in progress when first inspected; its log endpoint returned HTTP 404 at that time. That run also is not project CI evidence.
 
 Do not represent historical counts from the issue as current results. The merge gate is the successful Node 24 CI run for the final commit, with all integration tests active rather than skipped.
 
@@ -70,4 +72,4 @@ If a later approved deployment fails, close intake first, roll back only the app
 
 Changes in this readiness work: `.github/workflows/ci.yml`, `.gitignore`, `README.md`, `docs/environment-variables.md`, this report, and the npm manifest/lockfile update for the vulnerable test dependency.
 
-Remaining blockers: missing original specification/tracker; unavailable sanitized hosted mail evidence; no hosted final-hostname acceptance; no owner-supplied backup/restore, monitoring, recovery or production approval evidence; and any CI checks that remain failing or skipped due to environment limitations.
+Remaining blockers: owner authorization and successful GitHub-hosted CI for the final commit; missing original specification/tracker; unavailable sanitized hosted mail evidence; no hosted final-hostname acceptance; no owner-supplied backup/restore, monitoring, recovery or production approval evidence; and any CI checks that remain failing or skipped due to environment limitations.

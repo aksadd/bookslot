@@ -108,7 +108,7 @@ Historical test results are not a guarantee that subsequent commits pass. Curren
 - npm
 - PostgreSQL 17 for database integration testing
 
-### Installation
+### Installation (authorized development only)
 
 ```bash
 git clone https://github.com/aksadd/bookslot.git
@@ -175,9 +175,15 @@ Public customer intake remains disabled while production validation continues.
 
 ## Documentation
 
+- [Technical deployment and operations guide](docs/DEPLOYMENT.md)
+- [Security policy](SECURITY.md)
 - [Release readiness report](docs/RC1-staging-report.md)
 - [Environment configuration](docs/environment-variables.md)
 - [Latest engineering fixes](docs/RC1-followup-fixes.md)
+
+## License
+
+Bookslot is proprietary software, not an open-source project. See [LICENSE](LICENSE) for the rights notice. Third-party dependencies retain their own licenses.
 
 ## Security
 
@@ -185,7 +191,7 @@ Security is a core consideration throughout Bookslot's development.
 
 Credentials, private keys, customer data and environment secrets must never be committed to this repository.
 
-Please report potential vulnerabilities privately rather than publishing sensitive technical details in public issues.
+Please follow the [security policy](SECURITY.md) for private vulnerability reporting.
 
 ## Creator
 

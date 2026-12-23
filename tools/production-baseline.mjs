@@ -11,7 +11,10 @@ const script = (name, command) => [name, manifest.scripts[command].split(" ").sl
 const checks = [
   ["typecheck", ["node_modules/typescript/bin/tsc", "--noEmit"]],
   ["lint", ["node_modules/eslint/bin/eslint.js", "."]],
-  ["unit", ["node_modules/vitest/vitest.mjs", "run", "--configLoader", "native", "--pool", "threads"]],
+  [
+    "unit",
+    ["node_modules/vitest/vitest.mjs", "run", "--configLoader", "native", "--pool", "threads"],
+  ],
   script("server", "test:server"),
   script("security", "test:security"),
   script("booking-client", "test:booking-client"),
@@ -28,10 +31,12 @@ const summary = {
   environment: process.platform,
   node: process.version,
   revision: "source export; Git metadata unavailable",
-  specificationSha256: await hash("docs/Bookslot-Production-Implementation-Spec.txt").catch((error) => {
-    if (error.code !== "ENOENT") throw error;
-    return null;
-  }),
+  specificationSha256: await hash("docs/Bookslot-Production-Implementation-Spec.txt").catch(
+    (error) => {
+      if (error.code !== "ENOENT") throw error;
+      return null;
+    },
+  ),
   lockfileSha256: await hash("package-lock.json"),
   checks: [],
 };
@@ -43,7 +48,13 @@ for (const [name, args] of checks) {
     try {
       child = spawn(process.execPath, args, {
         cwd: process.cwd(),
-        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|Path|HOME|USERPROFILE|SYSTEMROOT|SystemRoot|WINDIR|TEMP|TMP|TMPDIR|CI|LANG|LC_ALL)$/i.test(key))),
+        env: Object.fromEntries(
+          Object.entries(process.env).filter(([key]) =>
+            /^(PATH|Path|HOME|USERPROFILE|SYSTEMROOT|SystemRoot|WINDIR|TEMP|TMP|TMPDIR|CI|LANG|LC_ALL)$/i.test(
+              key,
+            ),
+          ),
+        ),
         windowsHide: true,
       });
     } catch (error) {

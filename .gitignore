@@ -18,6 +18,12 @@ dist-ssr
 .env
 .env.*
 !.env.example
+.env.test*.local
+.env.postgres-*.local
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Wrangler / Cloudflare
 .wrangler/
@@ -36,4 +42,9 @@ dist-ssr
 
 backups/
 *.dump
+*.backup
+*.sql.gz
+coverage/
+.nyc_output/
+docs/evidence/
 .vercel/

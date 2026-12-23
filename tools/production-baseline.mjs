@@ -6,70 +6,17 @@ import { resolve } from "node:path";
 // Read-only checks: never migrates, installs packages, deploys, or loads .env.
 const directory = resolve("docs/evidence", new Date().toISOString().replaceAll(/[:.]/g, "-"));
 await mkdir(directory, { recursive: true });
+const manifest = JSON.parse(await readFile("package.json", "utf8"));
+const script = (name, command) => [name, manifest.scripts[command].split(" ").slice(1)];
 const checks = [
   ["typecheck", ["node_modules/typescript/bin/tsc", "--noEmit"]],
   ["lint", ["node_modules/eslint/bin/eslint.js", "."]],
-  [
-    "unit",
-    ["node_modules/vitest/vitest.mjs", "run", "--configLoader", "native", "--pool", "threads"],
-  ],
-  [
-    "server",
-    [
-      "--test",
-      "--test-isolation=none",
-      "test/server-foundations.test.mjs",
-      "test/auth-workflows.test.mjs",
-      "test/auth-mail.test.mjs",
-      "test/account-lifecycle.test.mjs",
-      "test/account-data.test.mjs",
-      "test/publication-commands.test.mjs",
-      "test/outbox-worker.test.mjs",
-      "test/session-return.test.mjs",
-    ],
-  ],
-  ["security", ["--test", "--test-isolation=none", "test/security-regression.test.mjs"]],
-  [
-    "booking-client",
-    [
-      "--conditions=development",
-      "--import",
-      "./tools/tsx-test-loader.mjs",
-      "--test",
-      "--test-isolation=none",
-      "test/public-booking-client.test.mjs",
-      "test/workspace-client.test.mjs",
-      "test/account-controls-client.test.mjs",
-      "test/platform-admin-client.test.mjs",
-    ],
-  ],
-  [
-    "database",
-    [
-      "--test",
-      "--test-concurrency=1",
-      "test/postgres.integration.mjs",
-      "test/postgres-rls.integration.mjs",
-      "test/appointment-commands.integration.mjs",
-      "test/resource-commands.integration.mjs",
-      "test/customer-model.integration.mjs",
-      "test/customer-management.integration.mjs",
-      "test/auth-workflows.integration.mjs",
-      "test/auth-two-factor.integration.mjs",
-      "test/session-policy.integration.mjs",
-      "test/account-lifecycle.integration.mjs",
-      "test/account-data.integration.mjs",
-      "test/publication-commands.integration.mjs",
-      "test/workspace-creation.integration.mjs",
-      "test/workspace-onboarding.integration.mjs",
-      "test/workspace-invitations.integration.mjs",
-      "test/workspace-security.integration.mjs",
-      "test/workspace-members.integration.mjs",
-      "test/platform-admin-security.integration.mjs",
-      "test/outbox-worker.integration.mjs",
-      "test/auth-mail.integration.mjs",
-    ],
-  ],
+  ["unit", ["node_modules/vitest/vitest.mjs", "run", "--configLoader", "native", "--pool", "threads"]],
+  script("server", "test:server"),
+  script("security", "test:security"),
+  script("booking-client", "test:booking-client"),
+  ["worker", ["--test", "test/staging-worker.test.mjs"]],
+  script("database", "test:integration"),
   ["build", ["node_modules/vite/bin/vite.js", "build", "--configLoader", "native"]],
 ];
 const hash = async (path) =>
@@ -81,8 +28,11 @@ const summary = {
   environment: process.platform,
   node: process.version,
   revision: "source export; Git metadata unavailable",
-  specificationSha256: await hash("docs/Bookslot-Production-Implementation-Spec.txt"),
-  lockfileSha256: await hash("bun.lock"),
+  specificationSha256: await hash("docs/Bookslot-Production-Implementation-Spec.txt").catch((error) => {
+    if (error.code !== "ENOENT") throw error;
+    return null;
+  }),
+  lockfileSha256: await hash("package-lock.json"),
   checks: [],
 };
 for (const [name, args] of checks) {
@@ -93,7 +43,7 @@ for (const [name, args] of checks) {
     try {
       child = spawn(process.execPath, args, {
         cwd: process.cwd(),
-        env: process.env,
+        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|Path|HOME|USERPROFILE|SYSTEMROOT|SystemRoot|WINDIR|TEMP|TMP|TMPDIR|CI|LANG|LC_ALL)$/i.test(key))),
         windowsHide: true,
       });
     } catch (error) {

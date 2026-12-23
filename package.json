@@ -33,7 +33,7 @@
     "slot-rescue:worker": "node tools/slot-rescue-worker.mjs",
     "db:test:start": "powershell -ExecutionPolicy Bypass -File tools/start-test-postgres.ps1",
     "mail:worker": "node tools/resend-worker.mjs",
-    "test:integration": "node --env-file=.env.test.local --env-file=.env.test-mail.local --env-file=.env.test-jobs.local --test --test-concurrency=1 test/*.integration.mjs"
+    "test:integration": "node --env-file=.env.postgres-admin.local --env-file=.env.test.local --env-file=.env.test-mail.local --env-file=.env.test-jobs.local tools/run-integration.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",
